@@ -14,14 +14,22 @@ domain (one per business; one business per domain across the whole app)
 - **Addresses**: `POST /mailboxes { localPart, userId?, displayName? }`. Names like `postmaster`, `abuse`, `noreply` are kept for the mail system. A person can have several; `userId` null = shared.
 - Everyone in the business can see the list (`email:mailbox.read`); only owners/admins manage (`email:mailbox.manage`).
 
-## Mail server settings (environment)
+## The mail server (Stalwart)
+
+Addresses live on one shared mail server, [Stalwart](https://stalw.art), run next to Office (`infra/prod`, setup steps in `docs/mail-server.md`). Office reaches it over its JMAP admin API (`src/host.ts`, `stalwartHost`) and only ever sends it: domain names, address names, display names and passwords. **Passwords are passed straight to the mail server and never stored or logged by Office.**
+
+- When a domain is first verified, it is added to the mail server, which creates the DKIM key; Office stores the DKIM record to show (`email_domains.dkim`, `host_id`).
+- Creating an address creates the account on the server **first**; if the server refuses or is down, nothing is saved. An optional first password can be given; `POST /mailboxes/:id/password` sets a new one. Removing an address or the domain removes it on the server too.
+- Without a mail server connected, addresses are only **reserved** ("Reserved") and passwords can't be set. Addresses created while reserved are **not** pushed to the server later (remove and re-add them).
+- Tests: `tests/host.test.ts` (client against a pretend server, no database) and `apps/api/test/email.test.ts` (with a fake server).
 
 | Variable | Meaning | Default |
 |---|---|---|
-| `OFFICE_MAIL_HOST` | Server the MX record points to | `mail.bibidesk.com` |
+| `STALWART_URL` / `STALWART_API_KEY` | Where the API reaches the mail server, and its API key. Both set = mail server connected | none (reserved only) |
+| `OFFICE_MAIL_HOST` | Server the customers' MX records point to | `mail.bibidesk.com` |
 | `OFFICE_MAIL_IMAP_HOST` / `OFFICE_MAIL_SMTP_HOST` | Shown to employees for their mail app | same as above |
-| `OFFICE_MAIL_LIVE` | `true` once a real mail server is connected. Until then addresses show as **Reserved** | off |
 
 ## Not yet
-- The mail server itself (receiving, sending, passwords, webmail). v1 only reserves addresses; nothing is delivered.
-- DKIM signing records, per-person passwords, forwarding and aliases, storage limits, link to Support's mailbox settings.
+- Webmail, forwarding and aliases, storage limits per plan, employees resetting their own password, a mail-queue view.
+- Backups of the mail volumes; moving reserved addresses onto the server once it is connected.
+- Everything here is untested against a real Stalwart (no Docker on the development PC).

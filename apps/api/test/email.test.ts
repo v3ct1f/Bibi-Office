@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import email, { setResolver } from "@office/module-email";
+import email, { setHost, setResolver, type MailHost } from "@office/module-email";
 import { setup } from "./harness.ts";
 
 let h: Awaited<ReturnType<typeof setup>>;
@@ -86,5 +86,44 @@ describe("company email", () => {
     for (const m of list) expect((await A().del(`${M}/mailboxes/${m.id}`)).status).toBe(204);
     expect((await A().del(`${M}/domain`)).status).toBe(204);
     expect((await h.client(bob, tB).put(`${M}/domain`, { domain: "acmeshop.com" })).status).toBe(200);
+  });
+});
+
+describe("company email with a mail server connected", () => {
+  const log: string[] = [];
+  const fakeHost: MailHost = {
+    ensureDomain: async (name) => { log.push(`domain ${name}`); return { id: "hd1", dkim: [{ host: "sel._domainkey.acmeshop.com", value: "v=DKIM1; p=KEY" }] }; },
+    deleteDomain: async (id) => { log.push(`rm-domain ${id}`); },
+    createAccount: async (a) => { log.push(`account ${a.localPart} pw=${a.password ? "yes" : "no"}`); return { id: `ha-${a.localPart}` }; },
+    setPassword: async (id) => { log.push(`password ${id}`); },
+    deleteAccount: async (id) => { log.push(`rm-account ${id}`); },
+  };
+  const B = () => h.client(bob, tB);
+
+  it("adds the domain to the mail server once verified and shows the DKIM record", async () => {
+    setHost(fakeHost);
+    const rec = (await B().get(`${M}/overview`)).body.domain.records.find((x: { key: string }) => x.key === "verify");
+    txt["_office-verify.acmeshop.com"] = [rec.value];
+    const r = await B().post(`${M}/domain/check`, {});
+    expect(r.body.domain.status).toBe("verified");
+    expect(log).toEqual(["domain acmeshop.com"]);
+    expect(r.body.domain.records.map((x: { key: string }) => x.key)).toContain("dkim");
+  });
+
+  it("creates an active address on the server, sets a password, and removes it again", async () => {
+    const r = await B().post(`${M}/mailboxes`, { localPart: "boss", password: "a-long-password" });
+    expect(r.status).toBe(201);
+    expect(r.body.mailboxes[0]).toMatchObject({ address: "boss@acmeshop.com", status: "active" });
+    expect((await B().post(`${M}/mailboxes/${r.body.mailboxes[0].id}/password`, { password: "short" })).status).toBe(400);
+    expect((await B().post(`${M}/mailboxes/${r.body.mailboxes[0].id}/password`, { password: "another-long-one" })).status).toBe(204);
+    expect((await B().del(`${M}/mailboxes/${r.body.mailboxes[0].id}`)).status).toBe(204);
+    expect(log).toEqual(["domain acmeshop.com", "account boss pw=yes", "password ha-boss", "rm-account ha-boss"]);
+  });
+
+  it("saves nothing when the mail server refuses", async () => {
+    setHost({ ...fakeHost, createAccount: async () => { throw new Error("down"); } });
+    expect((await B().post(`${M}/mailboxes`, { localPart: "ghost" })).status).toBeGreaterThanOrEqual(400);
+    setHost(undefined);
+    expect((await B().get(`${M}/overview`)).body.mailboxes).toEqual([]);
   });
 });

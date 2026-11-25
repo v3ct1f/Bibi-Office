@@ -1,9 +1,10 @@
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { defineModule, route } from "@office/sdk";
-import { checkDomain, createMailbox, deleteMailbox, DomainInput, MailboxInput, overview, P, people, removeDomain, setDomain } from "./service.ts";
+import { checkDomain, createMailbox, deleteMailbox, DomainInput, MailboxInput, overview, P, PasswordInput, people, removeDomain, setDomain, setMailboxPassword } from "./service.ts";
 
 export { setResolver } from "./service.ts";
+export { setHost, stalwartHost, dkimFromZone, type MailHost } from "./host.ts";
 
 const Id = z.object({ id: z.uuid() });
 const EVENTS = ["email.domain.verified", "email.mailbox.created", "email.mailbox.deleted"];
@@ -39,6 +40,7 @@ export default defineModule({
     route({ method: "POST", path: "/domain/check", permission: P.MANAGE, handler: (ctx) => checkDomain(ctx) }),
     route({ method: "DELETE", path: "/domain", permission: P.MANAGE, status: 204, handler: (ctx) => removeDomain(ctx) }),
     route({ method: "POST", path: "/mailboxes", permission: P.MANAGE, status: 201, body: MailboxInput, handler: (ctx, { body }) => createMailbox(ctx, body) }),
+    route({ method: "POST", path: "/mailboxes/:id/password", permission: P.MANAGE, params: Id, status: 204, body: PasswordInput, handler: (ctx, { params, body }) => setMailboxPassword(ctx, params.id, body.password) }),
     route({ method: "DELETE", path: "/mailboxes/:id", permission: P.MANAGE, params: Id, status: 204, handler: (ctx, { params }) => deleteMailbox(ctx, params.id) }),
   ],
 });

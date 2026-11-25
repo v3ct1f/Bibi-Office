@@ -1,6 +1,6 @@
 #!/bin/sh
 # One-time preparation of a fresh Ubuntu 24.04 server. Run as root:  sh bootstrap-server.sh
-# Installs Docker, turns on the firewall (only SSH, HTTP, HTTPS), automatic security updates, a little swap memory,
+# Installs Docker, turns on the firewall (only SSH, HTTP, HTTPS and the mail ports), automatic security updates, a little swap memory,
 # switches SSH to key-only logins, and makes the folders Office uses.
 set -eu
 [ "$(id -u)" = 0 ] || { echo "Run as root."; exit 1; }
@@ -24,6 +24,9 @@ ufw allow 22/tcp
 ufw allow 80/tcp
 ufw allow 443/tcp
 ufw allow 443/udp
+ufw allow 25/tcp     # mail in (other servers deliver here)
+ufw allow 465/tcp    # mail out (people's mail apps)
+ufw allow 993/tcp    # mail reading (IMAP)
 ufw --force enable
 
 # SSH: keys only (no password guessing).

@@ -77,6 +77,10 @@ services:
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
       STRIPE_PRICE_ID: ${STRIPE_PRICE_ID}
       STRIPE_PRICE_LABEL: ${STRIPE_PRICE_LABEL}
+      # Company email: the mail server the API tells about domains and addresses (see docs/mail-server.md)
+      OFFICE_MAIL_HOST: ${MAIL_HOST}
+      STALWART_URL: http://stalwart:8080
+      STALWART_API_KEY: ${STALWART_API_KEY}
 
   worker:
     build:
@@ -126,6 +130,26 @@ services:
     depends_on:
       postgres: { condition: service_healthy }
 
+  # The mail server for businesses' own domains (Company email). The only other thing facing the internet besides Caddy.
+  # First start: open its setup page through an SSH tunnel (port 8080 stays on this machine). See docs/mail-server.md.
+  stalwart:
+    image: stalwartlabs/stalwart:v1
+    init: true
+    restart: unless-stopped
+    hostname: ${MAIL_HOST}
+    ports:
+      - "25:25"      # other mail servers deliver incoming email here
+      - "465:465"    # people send email from their mail app (SSL)
+      - "993:993"    # people read email in their mail app (IMAP, SSL)
+      - "127.0.0.1:8080:8080"
+    environment:
+      # Only used to set it up the first time (then remove it): user "admin" with this password.
+      STALWART_RECOVERY_ADMIN: ${STALWART_RECOVERY_ADMIN:-}
+    volumes:
+      - stalwart_etc:/etc/stalwart
+      - stalwart_data:/var/lib/stalwart
+      - caddy_data:/caddy:ro     # Caddy gets the certificate for MAIL_HOST; the mail server reads it from here
+
   # The web app plus HTTPS and the reverse proxy for the API and sign-in. The only service with open ports.
   web:
     build:
@@ -146,6 +170,7 @@ services:
       WEB_HOST: ${WEB_HOST}
       API_HOST: ${API_HOST}
       AUTH_HOST: ${AUTH_HOST}
+      MAIL_HOST: ${MAIL_HOST}
     volumes:
       - caddy_data:/data
       - caddy_config:/config
@@ -158,3 +183,5 @@ volumes:
   natsdata:
   caddy_data:
   caddy_config:
+  stalwart_etc:
+  stalwart_data:

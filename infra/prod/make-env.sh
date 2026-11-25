@@ -14,6 +14,7 @@ sed \
   -e "s|^KEYCLOAK_DB_PASSWORD=.*|KEYCLOAK_DB_PASSWORD=$(hex 24)|" \
   -e "s|^KC_ADMIN_PASSWORD=.*|KC_ADMIN_PASSWORD=$(hex 16)|" \
   -e "s|^OFFICE_ADMIN_CLIENT_SECRET=.*|OFFICE_ADMIN_CLIENT_SECRET=$(hex 32)|" \
+  -e "s|^STALWART_RECOVERY_ADMIN=.*|STALWART_RECOVERY_ADMIN=admin:$(hex 16)|" \
   -e "s|^API_KEY_PEPPER=.*|API_KEY_PEPPER=$(hex 32)|" \
   -e "s|^SECRETS_KEY=.*|SECRETS_KEY=$(openssl rand -base64 32)|" \
   "$here/.env.example" > "$dest"

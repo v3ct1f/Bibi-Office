@@ -37,5 +37,8 @@ It is deliberately not on the internet. When you need it: on the server run `doc
 ## Cutover to the root domain
 See `Caddyfile.cutover` and `docs/domain-move.md`. Not before Office has been tested on its own addresses.
 
+## Mail server
+Company email needs its own mail server (service `stalwart`): see `docs/mail-server.md` for the extra DNS record, ports and one-time setup.
+
 ## Not tested yet
 These files were written and checked for syntax, but **not run on a real server** (no Docker on the development PC). The first deployment is the real test; the places most likely to need a small adjustment are the Keycloak start-up options and its realm import.

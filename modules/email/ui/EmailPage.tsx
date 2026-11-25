@@ -90,7 +90,7 @@ export function EmailPage(_: PageProps) {
       {d && d.status === "verified" && (
         <Card className="grid gap-4 p-5">
           <h2 className="font-semibold">Email addresses</h2>
-          {!o.server?.live && <p className="rounded-md bg-muted p-3 text-sm">Addresses you create now are saved and reserved for you. They start receiving email as soon as Office's mail server is switched on.</p>}
+          {!o.server?.live && <p className="rounded-md bg-muted p-3 text-sm">Addresses you create now are saved and reserved for you. They start receiving email as soon as Office's mail server is connected.</p>}
           {o.mailboxes.length === 0 && <p className="text-sm text-muted-foreground">No addresses yet.</p>}
           <ul className="divide-y">
             {o.mailboxes.map((m) => (
@@ -101,12 +101,13 @@ export function EmailPage(_: PageProps) {
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge variant={m.status === "active" ? "success" : "warning"}>{m.status === "active" ? "Active" : "Reserved"}</Badge>
+                  {o.canManage && m.status === "active" && <PasswordButton id={m.id} address={m.address} />}
                   {o.canManage && <Button variant="ghost" size="sm" aria-label={`Remove ${m.address}`} onClick={() => setRemoving({ id: m.id, address: m.address })}><Trash2 /></Button>}
                 </div>
               </li>
             ))}
           </ul>
-          {o.canManage && <NewAddress domain={d.name} onCreated={(r) => ov.set(r)} />}
+          {o.canManage && <NewAddress domain={d.name} live={!!o.server?.live} onCreated={(r) => ov.set(r)} />}
           {o.server && (
             <div className="grid gap-1 rounded-md border p-3 text-sm">
               <p className="font-medium">To read email in an app (Outlook, Apple Mail, your phone)</p>
@@ -127,9 +128,30 @@ export function EmailPage(_: PageProps) {
   );
 }
 
-function NewAddress({ domain, onCreated }: { domain: string; onCreated: (o: Overview) => void }) {
+/** Sets a new password for one address; the password goes straight to the mail server and is never kept by Office. */
+function PasswordButton({ id, address }: { id: string; address: string }) {
+  const host = useModuleHost();
+  const [open, setOpen] = useState(false);
+  const [pw, setPw] = useState("");
+  const [saving, setSaving] = useState(false);
+  if (!open) return <Button variant="outline" size="sm" onClick={() => setOpen(true)}>Set password</Button>;
+  return (
+    <form className="flex items-center gap-2" onSubmit={async (e) => {
+      e.preventDefault(); setSaving(true);
+      try { await host.api.post(`/mailboxes/${id}/password`, { password: pw }); toast.success(`Password set for ${address}`); setOpen(false); setPw(""); }
+      catch (err) { toast.error(errorMessage(err)); } finally { setSaving(false); }
+    }}>
+      <Input type="password" required minLength={10} autoComplete="new-password" aria-label={`New password for ${address}`} placeholder="At least 10 characters" value={pw} onChange={(e) => setPw(e.target.value)} />
+      <Button type="submit" size="sm" loading={saving}>Save</Button>
+      <Button type="button" variant="ghost" size="sm" onClick={() => { setOpen(false); setPw(""); }}>Cancel</Button>
+    </form>
+  );
+}
+
+function NewAddress({ domain, live, onCreated }: { domain: string; live: boolean; onCreated: (o: Overview) => void }) {
   const host = useModuleHost();
   const people = useLoad(() => host.api.get<Person[]>("/people"), [host]);
+  const [password, setPassword] = useState("");
   const [localPart, setLocalPart] = useState("");
   const [userId, setUserId] = useState("");
   const [saving, setSaving] = useState(false);
@@ -138,8 +160,8 @@ function NewAddress({ domain, onCreated }: { domain: string; onCreated: (o: Over
       e.preventDefault(); setSaving(true);
       try {
         const person = people.data?.find((p) => p.userId === userId);
-        onCreated(await host.api.post<Overview>("/mailboxes", { localPart, userId: userId || null, displayName: person?.name ?? null }));
-        setLocalPart(""); setUserId(""); toast.success("Address created");
+        onCreated(await host.api.post<Overview>("/mailboxes", { localPart, userId: userId || null, displayName: person?.name ?? null, ...(live && password ? { password } : {}) }));
+        setLocalPart(""); setUserId(""); setPassword(""); toast.success("Address created");
       } catch (err) { toast.error(errorMessage(err)); } finally { setSaving(false); }
     }}>
       <Field label="Address">{(a) => (
@@ -154,6 +176,11 @@ function NewAddress({ domain, onCreated }: { domain: string; onCreated: (o: Over
           {people.data?.map((p) => <option key={p.userId} value={p.userId}>{p.name}</option>)}
         </select>
       )}</Field>
+      {live && (
+        <Field label="First password (optional)" hint="At least 10 characters. You can also set it later.">
+          {(a) => <Input {...a} type="password" minLength={10} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />}
+        </Field>
+      )}
       <Button type="submit" loading={saving}><Plus /> Add</Button>
     </form>
   );

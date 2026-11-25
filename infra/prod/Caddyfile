@@ -32,4 +32,9 @@
 	reverse_proxy keycloak:8080
 }
 
+# ── Mail server address: Caddy only gets and renews its certificate (the mail server reads the files). ──
+{$MAIL_HOST} {
+	respond "Office mail server" 200
+}
+
 # ── bibidesk.com cutover: see Caddyfile.cutover (do not enable before Office is tested) ──

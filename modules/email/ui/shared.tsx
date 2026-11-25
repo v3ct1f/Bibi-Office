@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-export interface DnsRecord { key: "verify" | "mx" | "spf" | "dmarc"; type: "TXT" | "MX"; host: string; value: string; priority?: number; why: string; required: boolean }
+export interface DnsRecord { key: "verify" | "mx" | "spf" | "dkim" | "dmarc"; type: "TXT" | "MX"; host: string; value: string; priority?: number; why: string; required: boolean }
 export interface Overview {
   canManage: boolean;
   server: { mx: string; imapHost: string; imapPort: number; smtpHost: string; smtpPort: number; live: boolean } | null;
-  domain: { id: string; name: string; status: "pending" | "verified"; verifiedAt: string | null; checkedAt: string | null; checks: Partial<Record<"verify" | "mx" | "spf" | "dmarc", boolean>>; records: DnsRecord[] } | null;
+  domain: { id: string; name: string; status: "pending" | "verified"; verifiedAt: string | null; checkedAt: string | null; checks: Partial<Record<"verify" | "mx" | "spf" | "dkim" | "dmarc", boolean>>; records: DnsRecord[] } | null;
   mailboxes: { id: string; address: string; localPart: string; displayName: string | null; userId: string | null; userName: string | null; status: "active" | "reserved"; createdAt: string }[];
 }
 export interface Person { userId: string; name: string; email: string }
