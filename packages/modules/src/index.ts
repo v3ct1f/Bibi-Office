@@ -14,6 +14,7 @@ import leads from "@office/module-leads";
 import docs from "@office/module-docs";
 import invoicing from "@office/module-invoicing";
 import messages from "@office/module-messages";
+import email from "@office/module-email";
 
-export const MODULES: ModuleDefinition[] = [invoicing, crm, expenses, scheduling, inventory, support, hr, docs, ai, kpi, leads, messages];
+export const MODULES: ModuleDefinition[] = [invoicing, crm, expenses, scheduling, inventory, support, hr, docs, ai, kpi, leads, messages, email];
 export const createRegistry = () => new ModuleRegistry(MODULES);

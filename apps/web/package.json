@@ -20,6 +20,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "@office/module-crm": "workspace:*",
+    "@office/module-email": "workspace:*",
     "@office/module-expenses": "workspace:*",
     "@office/module-inventory": "workspace:*",
     "@office/module-support": "workspace:*",

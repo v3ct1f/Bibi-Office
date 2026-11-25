@@ -14,6 +14,7 @@
     "@office/platform": "workspace:*",
     "@office/sdk": "workspace:*",
     "@office/module-crm": "workspace:*",
+    "@office/module-email": "workspace:*",
     "@office/module-expenses": "workspace:*",
     "@office/module-inventory": "workspace:*",
     "@office/module-support": "workspace:*",

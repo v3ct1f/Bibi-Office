@@ -357,7 +357,7 @@ office/
 │  │  ├─ schemas/      # event + action JSON schemas
 │  │  ├─ ui/           # slot components
 │  │  └─ tests/
-│  ├─ expenses/ crm/ leads/ messages/ scheduling/ support/ hr/
+│  ├─ expenses/ crm/ leads/ messages/ email/ scheduling/ support/ hr/
 │  └─ inventory/ docs-esign/ ai-summaries/ kpi-dashboard/
 ├─ infra/
 │  ├─ docker-compose.yml   # pg, redis, nats, temporal, keycloak, minio, grafana
@@ -435,3 +435,4 @@ office/
 
 ## 16. Going-live pieces (Session 29, as built)
 `apps/api/src/keycloak.ts` implements `Identity` for Keycloak's admin API (service account, client credentials, token cached); `server.ts` picks it over the dev sign-in server when `KEYCLOAK_*` is set. Billing gained `portalUrl` (Stripe customer portal) behind `POST /billing/portal` (needs `core:tenant.manage`) and the checkout requires `acceptTerms`. Legal text lives in the web app (`pages/Legal.tsx`, `legal/company.ts`) because it is public and versioned with the code.
+- **Company email module** (`modules/email`, see its README): tables `email_domains` (one per business, domain unique across all businesses, ownership proven by a `_office-verify` TXT record that `POST /domain/check` looks up with Node DNS) and `email_mailboxes` (local part, optional employee) with RLS. v1 only reserves addresses; the mail server that will deliver them is configured by `OFFICE_MAIL_*` environment values and is not built yet.

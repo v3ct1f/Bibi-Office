@@ -58,6 +58,13 @@
 - End with 5-line handoff below.
 - New session reads only PLAN.md, ARCHITECTURE.md, and its target folder.
 
+## Session 35, Company email (own domain, addresses for the team)
+- New feature **Company email** (`modules/email`, see its README), part of the **Business** and **Complete** plans. The owner types their own domain (`yourshop.com`) on the **Company email** page; Office shows the DNS records to add (a TXT ownership record, MX, SPF, DMARC) with copy buttons, and **Check now** looks them up. Once the ownership record is seen, the owner or an admin creates addresses on the domain: one per employee, or shared ones (`info@`). Everyone in the business can see the list.
+- Rules: public mail services and `bibidesk.com` are refused; a domain can belong to one business only; names like `postmaster` are kept; the domain can't change or be removed while addresses exist. Settings `OFFICE_MAIL_HOST` (MX target, default `mail.bibidesk.com`), `OFFICE_MAIL_IMAP_HOST`, `OFFICE_MAIL_SMTP_HOST`, `OFFICE_MAIL_LIVE`.
+- **Not real mailboxes yet.** No mail server exists, so addresses are only **reserved** (shown as "Reserved"; nothing is received or sent, no passwords). The next step is choosing and hosting a mail server (one more container on the server, see `infra/prod/`), then switching `OFFICE_MAIL_LIVE=true`, adding passwords, DKIM and webmail.
+- Owner flow test now counts 13 features ("12 of 13 included").
+- **Tests written but not run**: this PC has no Postgres (`scripts/local-pg.sh` needs Linux paths), so `apps/api/test/email.test.ts` (8 cases) and the browser flow were not executed. Typecheck of the module, API and web app is clean. Run the test suite where Postgres is available before relying on it.
+
 ## Session 34, plans, landing page and test payments
 - **Three plans** (one place: `packages/core/src/plans.ts`): **Starter** EUR 29/month (EUR 290/year), 15 people: Invoicing, Leads, CRM. **Business** EUR 79 (790), 30 people: + Messages (chat), Expenses, Scheduling & time clock, HR, Inventory, Docs & e-sign, KPI. **Complete** EUR 149 (1,490), 60 people: + Support inbox, AI summaries, API keys & webhooks, workflows. Yearly = 2 months free. Extra-person prices (4/3/2) are in the data but not charged or sold yet: at the limit people are simply refused with "upgrade".
 - **Public landing page `/plans`**: the three plans, monthly/yearly switch, what each feature does. A plan button goes to `/start?plan=...&interval=...`, which (test mode) asks for business name, address, email, terms, and "pays" with one click: `POST /signup/test-checkout` creates the business on that plan and emails the owner the same invitation link as a real payment. `/start` with no plan goes to `/plans`.

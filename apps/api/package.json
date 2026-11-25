@@ -36,6 +36,7 @@
     "@office/module-ai": "workspace:*",
     "@office/module-crm": "workspace:*",
     "@office/module-docs": "workspace:*",
+    "@office/module-email": "workspace:*",
     "@office/module-expenses": "workspace:*",
     "@office/module-hr": "workspace:*",
     "@office/module-inventory": "workspace:*",
