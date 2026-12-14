@@ -14,7 +14,7 @@
   "dependencies": {
     "@office/db": "workspace:*",
     "@office/sdk": "workspace:*",
-    "drizzle-orm": "0.44.7",
+    "drizzle-orm": "0.45.4",
     "imapflow": "2.10.0",
     "mailparser": "3.14.1",
     "nodemailer": "10.3.1",
