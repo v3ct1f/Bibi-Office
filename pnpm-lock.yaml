@@ -423,8 +423,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/sdk
       drizzle-orm:
-        specifier: 0.44.7
-        version: 0.44.7(@opentelemetry/api@1.10.0)(postgres@3.4.7)
+        specifier: 0.45.4
+        version: 0.45.4(@opentelemetry/api@1.10.0)(postgres@3.4.7)
       zod:
         specifier: 4.1.12
         version: 4.1.12
@@ -636,8 +636,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/sdk
       drizzle-orm:
-        specifier: 0.44.7
-        version: 0.44.7(@opentelemetry/api@1.10.0)(postgres@3.4.7)
+        specifier: 0.45.4
+        version: 0.45.4(@opentelemetry/api@1.10.0)(postgres@3.4.7)
       zod:
         specifier: 4.1.12
         version: 4.1.12
@@ -670,8 +670,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/sdk
       drizzle-orm:
-        specifier: 0.44.7
-        version: 0.44.7(@opentelemetry/api@1.10.0)(postgres@3.4.7)
+        specifier: 0.45.4
+        version: 0.45.4(@opentelemetry/api@1.10.0)(postgres@3.4.7)
       zod:
         specifier: 4.1.12
         version: 4.1.12
