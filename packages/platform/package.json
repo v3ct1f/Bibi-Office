@@ -21,7 +21,7 @@
     "ipaddr.js": "2.2.0",
     "json-logic-js": "2.0.5",
     "postgres": "3.4.7",
-    "undici": "7.16.0",
+    "undici": "7.30.5",
     "zod": "4.1.12"
   },
   "devDependencies": {
