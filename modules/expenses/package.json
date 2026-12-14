@@ -14,7 +14,7 @@
   "dependencies": {
     "@office/db": "workspace:*",
     "@office/sdk": "workspace:*",
-    "drizzle-orm": "0.44.7",
+    "drizzle-orm": "0.45.4",
     "zod": "4.1.12",
     "tesseract.js": "7.0.0"
   },

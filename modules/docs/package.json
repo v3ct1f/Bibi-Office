@@ -14,7 +14,7 @@
   "dependencies": {
     "@office/db": "workspace:*",
     "@office/sdk": "workspace:*",
-    "drizzle-orm": "0.44.7",
+    "drizzle-orm": "0.45.4",
     "nodemailer": "10.3.1",
     "pdf-lib": "1.17.1",
     "pdfjs-dist": "6.5.438",
