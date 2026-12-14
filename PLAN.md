@@ -60,7 +60,9 @@
 
 ## Session 38, Licence and security updates
 - Merged `main`: AGPL-3.0 `LICENSE`, the CI security scan now runs (trivy-action pinned), and `fastify`, `drizzle-orm`, `undici` and `@fastify/swagger-ui` updated to fixed versions (email, leads and messages too).
-- Type check and build pass. The 9 `email.test.ts` failures remain (same result without these updates). Browser tests not run on this branch.
+- Fixed company email: connecting a domain failed because the audit entry used the domain name as its id (this caused the 9 `email.test.ts` failures).
+- Fixed the Leads web-form browser test (the name is now in three table cells).
+- Type check, build, 280 unit/integration tests and 91 browser tests pass.
 
 ## Session 37, Quick setup for purchase orders
 - Inventory gets **Quick setup** (`/inventory/setup`, `POST /inventory/setup`): items, supplier names, minimum and cost in one table (or pasted from a spreadsheet); missing suppliers are created in Companies; first orders are made for low items. The module now also requires `core:companies.write`.

@@ -122,11 +122,12 @@ export async function setDomain(ctx: ModuleContext, input: z.infer<typeof Domain
     if (any) throw E.conflict("Remove your email addresses before changing the domain.");
     await ctx.db.delete(domains).where(eq(domains.id, existing.id));
   }
+  const id = uuidv7();
   try {
     // A nested transaction (savepoint), so a taken domain doesn't spoil the whole request.
     await ctx.db.transaction(async (tx) => {
       await tx.insert(domains).values({
-        id: uuidv7(), tenantId: ctx.tenantId, domain: name, verifyToken: randomBytes(16).toString("hex"), status: "pending", checks: {}, dkim: [],
+        id, tenantId: ctx.tenantId, domain: name, verifyToken: randomBytes(16).toString("hex"), status: "pending", checks: {}, dkim: [],
         createdBy: ctx.actor.id, createdAt: new Date(),
       });
     });
@@ -134,7 +135,7 @@ export async function setDomain(ctx: ModuleContext, input: z.infer<typeof Domain
     if (uniqueViolation(e)) throw E.conflict("That domain is already connected to another business.");
     throw e;
   }
-  await ctx.audit.log("email.domain.added", { type: "email_domain", id: name }, { domain: name });
+  await ctx.audit.log("email.domain.added", { type: "email_domain", id }, { domain: name });
   return overview(ctx);
 }
 
