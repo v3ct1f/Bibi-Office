@@ -58,6 +58,10 @@
 - End with 5-line handoff below.
 - New session reads only PLAN.md, ARCHITECTURE.md, and its target folder.
 
+## Session 38, Licence and security updates
+- Merged `main`: AGPL-3.0 `LICENSE`, the CI security scan now runs (trivy-action pinned), and `fastify`, `drizzle-orm`, `undici` and `@fastify/swagger-ui` updated to fixed versions (email, leads and messages too).
+- Type check and build pass. The 9 `email.test.ts` failures remain (same result without these updates). Browser tests not run on this branch.
+
 ## Session 37, Quick setup for purchase orders
 - Inventory gets **Quick setup** (`/inventory/setup`, `POST /inventory/setup`): items, supplier names, minimum and cost in one table (or pasted from a spreadsheet); missing suppliers are created in Companies; first orders are made for low items. The module now also requires `core:companies.write`.
 - Test added in `apps/api/test/inventory.test.ts`. The 9 failures in `email.test.ts` are from the company-email work, not this change.
